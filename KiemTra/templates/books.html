@@ -25,10 +25,11 @@
             <td>{{ b.year or '' }}</td>
             <td class="text-end">{{ "{:,.0f}".format(b.price) }}</td>
             <td class="text-end">{{ b.quantity }}</td>
-            <td class="text-end">
-                <a href="{{ url_for('book_edit', bid=b.id) }}" class="btn btn-sm btn-warning">Sửa</a>
+            <td class="text-end text-nowrap">
+                <a href="{{ url_for('book_edit', bid=b.id, next=request.full_path.rstrip('?')) }}" class="btn btn-sm btn-warning">Sửa</a>
                 <form method="post" action="{{ url_for('book_delete', bid=b.id) }}" class="d-inline"
                       onsubmit="return confirm('Bạn chắc chắn muốn xóa sách này?');">
+                    <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
                     <button class="btn btn-sm btn-danger">Xóa</button>
                 </form>
             </td>

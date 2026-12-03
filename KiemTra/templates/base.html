@@ -4,30 +4,150 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Quản lý sách{% endblock %}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* ===== CSS nhúng trực tiếp - chạy được khi không có mạng ===== */
+        *, *::before, *::after { box-sizing: border-box; }
+        body { margin: 0; background: #f3f5f9; color: #212529; font-size: 16px; line-height: 1.5;
+               font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+        a { color: #0d6efd; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        h3 { font-size: 1.5rem; margin: 0 0 16px; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+        /* Thanh điều hướng */
+        .navbar { background: #0d6efd; padding: 10px 0; }
+        .navbar .container { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+        .navbar-brand { color: #fff; font-weight: 700; font-size: 1.2rem; }
+        .navbar-brand:hover { text-decoration: none; }
+        .navbar-nav { display: flex; gap: 6px; }
+        .nav-link { color: rgba(255,255,255,.85); padding: 6px 12px; border-radius: 6px; }
+        .nav-link:hover, .nav-link.active { color: #fff; background: rgba(255,255,255,.2); text-decoration: none; }
+
+        /* Nút */
+        .btn { display: inline-block; padding: 7px 14px; border: 1px solid transparent; border-radius: 6px;
+               font: inherit; line-height: 1.4; cursor: pointer; color: #fff; text-decoration: none; }
+        .btn:hover { opacity: .88; text-decoration: none; }
+        .btn-sm { padding: 3px 10px; font-size: .85rem; }
+        .btn-primary { background: #0d6efd; }
+        .btn-success { background: #198754; }
+        .btn-warning { background: #ffc107; color: #000; }
+        .btn-danger { background: #dc3545; }
+        .btn-secondary { background: #6c757d; }
+        .btn-outline-secondary { background: #fff; color: #495057; border-color: #adb5bd; }
+
+        /* Form */
+        .form-label { display: block; margin-bottom: 4px; font-weight: 600; }
+        .form-control, .form-select { width: 100%; padding: 7px 12px; font: inherit; color: #212529;
+               background: #fff; border: 1px solid #ced4da; border-radius: 6px; }
+        .form-control:focus, .form-select:focus { outline: 2px solid #9ec5fe; border-color: #86b7fe; }
+        .input-group { display: flex; gap: 8px; }
+        .input-group .form-control, .input-group .form-select { flex: 1; width: auto; }
+
+        /* Thẻ + bảng */
+        .card { background: #fff; border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden; }
+        .card-body { padding: 16px; }
+        .card-header { padding: 12px 16px; background: #f8f9fa; border-bottom: 1px solid #dee2e6; }
+        .table { width: 100%; border-collapse: collapse; background: #fff; }
+        .table th, .table td { padding: 10px 12px; border-bottom: 1px solid #dee2e6; text-align: left; }
+        .table th { background: #f8f9fa; font-weight: 600; }
+        .table-sm th, .table-sm td { padding: 6px 12px; }
+        .table-hover tbody tr:hover { background: #eef3fb; }
+        .table-striped tbody tr:nth-child(odd) { background: #f8f9fa; }
+        .align-middle td, .align-middle th { vertical-align: middle; }
+        .badge { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: .8rem; font-weight: 600; }
+
+        /* Màu nền chữ */
+        .text-bg-primary { background: #0d6efd; color: #fff; }
+        .text-bg-success { background: #198754; color: #fff; }
+        .text-bg-warning { background: #ffc107; color: #000; }
+        .text-bg-danger  { background: #dc3545; color: #fff; }
+        .text-bg-info    { background: #0dcaf0; color: #000; }
+
+        /* Thông báo */
+        .alert { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+                 padding: 12px 16px; margin-bottom: 16px; border: 1px solid; border-radius: 6px; }
+        .alert-success { background: #d1e7dd; border-color: #badbcc; color: #0f5132; }
+        .alert-danger  { background: #f8d7da; border-color: #f5c2c7; color: #842029; }
+        .alert-warning { background: #fff3cd; border-color: #ffecb5; color: #664d03; }
+        .alert-info    { background: #cff4fc; border-color: #b6effb; color: #055160; }
+        .btn-close { background: none; border: 0; cursor: pointer; font-size: 1.4rem; line-height: 1; color: inherit; opacity: .6; }
+        .btn-close::before { content: "\00d7"; }
+        .btn-close:hover { opacity: 1; }
+
+        /* Breadcrumb */
+        .breadcrumb { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 16px; padding: 0; color: #6c757d; }
+        .breadcrumb-item + .breadcrumb-item::before { content: "/"; margin-right: 8px; }
+        .breadcrumb-item.active { color: #495057; }
+
+        /* Lưới */
+        .row { display: flex; flex-wrap: wrap; gap: 16px; }
+        .col-md-3 { flex: 1 1 200px; }
+        .col-md-4 { flex: 1 1 150px; }
+        .col-lg-7 { flex: 7 1 340px; }
+        .col-lg-5 { flex: 5 1 280px; }
+
+        /* Biểu đồ cột bằng CSS (không cần Chart.js) */
+        .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .bar-label { width: 140px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+        .bar-track { flex: 1; height: 22px; background: #e9ecef; border-radius: 4px; overflow: hidden; }
+        .bar-fill { height: 100%; background: #0d6efd; min-width: 2px; }
+        .bar-num { width: 32px; text-align: right; font-weight: 600; }
+
+        /* Tiện ích */
+        .d-flex { display: flex; }
+        .d-inline { display: inline; }
+        .justify-content-between { justify-content: space-between; }
+        .align-items-center { align-items: center; }
+        .flex-wrap { flex-wrap: wrap; }
+        .gap-2 { gap: 8px; }
+        .mb-0 { margin-bottom: 0; }
+        .mb-3 { margin-bottom: 16px; }
+        .mb-4 { margin-bottom: 24px; }
+        .mt-3 { margin-top: 16px; }
+        .mt-4 { margin-top: 24px; }
+        .pb-5 { padding-bottom: 48px; }
+        .py-3 { padding-top: 16px; padding-bottom: 16px; }
+        .py-5 { padding-top: 48px; padding-bottom: 48px; }
+        .small { font-size: .875rem; }
+        .fs-2 { font-size: 2rem; }
+        .fs-4 { font-size: 1.5rem; }
+        .fw-bold { font-weight: 700; }
+        .fw-semibold { font-weight: 600; }
+        .text-muted { color: #6c757d; }
+        .text-danger { color: #dc3545; }
+        .text-nowrap { white-space: nowrap; }
+        .text-end { text-align: right !important; }
+        .text-center { text-align: center !important; }
+    </style>
 </head>
-<body class="bg-light">
-<nav class="navbar navbar-expand navbar-dark bg-primary mb-4">
+<body>
+{% set ep = request.endpoint %}
+<nav class="navbar mb-4">
     <div class="container">
         <a class="navbar-brand" href="{{ url_for('dashboard') }}">📚 Quản lý sách</a>
         <div class="navbar-nav">
-            <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
-            <a class="nav-link" href="{{ url_for('categories') }}">Danh mục</a>
+            <a class="nav-link {{ 'active' if ep == 'dashboard' }}" href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a class="nav-link {{ 'active' if ep in ('categories', 'category_add', 'category_edit') }}" href="{{ url_for('categories') }}">Danh mục</a>
+            <a class="nav-link {{ 'active' if ep in ('books_all', 'books', 'book_add', 'book_edit') }}" href="{{ url_for('books_all') }}">Quản lý sách</a>
         </div>
     </div>
 </nav>
 <div class="container pb-5">
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
-            <div class="alert alert-{{ category }} alert-dismissible fade show">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <div class="alert alert-{{ category }}">
+                <span>{{ message }}</span>
+                <button type="button" class="btn-close" aria-label="Đóng"></button>
             </div>
         {% endfor %}
     {% endwith %}
     {% block content %}{% endblock %}
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.querySelectorAll('.btn-close').forEach(function (b) {
+        b.addEventListener('click', function () { b.parentElement.remove(); });
+    });
+</script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

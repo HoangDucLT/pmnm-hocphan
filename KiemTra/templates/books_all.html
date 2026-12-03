@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Quản lý sách{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Quản lý sách (tất cả danh mục)</h3>
+    <a href="{{ url_for('book_add') }}" class="btn btn-primary">+ Thêm sách</a>
+</div>
+<form class="input-group mb-3" method="get">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Tìm theo tên sách hoặc tác giả...">
+    <select name="cid" class="form-select" style="max-width:240px">
+        <option value="">Mọi danh mục</option>
+        {% for c in categories %}
+        <option value="{{ c.id }}" {{ 'selected' if cid == c.id }}>{{ c.name }}</option>
+        {% endfor %}
+    </select>
+    <button class="btn btn-outline-secondary">Lọc</button>
+</form>
+<div class="card"><table class="table table-hover mb-0 align-middle">
+    <thead><tr><th>#</th><th>Tên sách</th><th>Tác giả</th><th>Danh mục</th><th>Năm XB</th>
+        <th class="text-end">Giá</th><th class="text-end">SL</th><th class="text-end">Thao tác</th></tr></thead>
+    <tbody>
+    {% for b in books %}
+        <tr>
+            <td>{{ b.id }}</td>
+            <td class="fw-semibold">{{ b.title }}</td>
+            <td>{{ b.author }}</td>
+            <td><a href="{{ url_for('books', cid=b.category_id) }}">{{ b.category_name }}</a></td>
+            <td>{{ b.year or '' }}</td>
+            <td class="text-end">{{ "{:,.0f}".format(b.price) }}</td>
+            <td class="text-end">{{ b.quantity }}</td>
+            <td class="text-end text-nowrap">
+                <a href="{{ url_for('book_edit', bid=b.id, next=request.full_path.rstrip('?')) }}" class="btn btn-sm btn-warning">Sửa</a>
+                <form method="post" action="{{ url_for('book_delete', bid=b.id) }}" class="d-inline"
+                      onsubmit="return confirm('Bạn chắc chắn muốn xóa sách này?');">
+                    <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+                    <button class="btn btn-sm btn-danger">Xóa</button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-3">Không có sách nào.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}
